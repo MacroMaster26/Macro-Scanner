@@ -88,8 +88,15 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .sh{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 .shh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .shh h2{margin:0;font-size:22px;font-weight:900}
-#reader{width:100%;min-height:240px;background:#000;border-radius:14px;overflow:hidden}
-#reader video{width:100%!important;display:block}
+#reader{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:14px;overflow:hidden}
+#reader video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#reader .aim{position:absolute;left:7%;right:7%;top:28%;bottom:28%;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+#reader .aim::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:var(--acc);animation:sweep 1.6s ease-in-out infinite alternate}
+#reader.hit .aim{border-color:#4cd964}
+@keyframes sweep{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+.shut{display:flex;gap:8px;margin-top:10px}
+.shut button{flex:1}
+.shut .pri{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:800}
 .msg{font-size:14px;color:var(--mut);margin:10px 0;min-height:1.5em}
 .msg.err{color:var(--acc)}
 .inl{display:flex;gap:8px;margin-top:8px}
@@ -133,6 +140,7 @@ details pre{white-space:pre-wrap;background:var(--card);padding:10px;border-radi
   <button id="bMan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Enter manually</button>
 </div>
 <input type="file" id="fLabel" accept="image/*" capture="environment" hidden>
+<input type="file" id="fCode" accept="image/*" capture="environment" hidden>
 
 <div id="libWrap" hidden><h3>Recent foods <span>tap to add again</span></h3><div class="lib" id="lib"></div></div>
 
@@ -145,7 +153,8 @@ details pre{white-space:pre-wrap;background:var(--card);padding:10px;border-radi
 
 <dialog id="dScan"><div class="sh">
   <div class="shh"><h2>Scan barcode</h2><button id="xScan">Close</button></div>
-  <div id="reader"></div>
+  <div id="reader"><video id="vid" playsinline muted autoplay></video><div class="aim"></div></div>
+  <div class="shut"><button class="pri" id="bSnap">Take photo</button><button id="bNative">Use iPhone camera</button></div>
   <p class="msg" id="sMsg">Point the camera at the barcode.</p>
   <div class="inl"><input id="code" inputmode="numeric" placeholder="Or type the barcode number" aria-label="Barcode number"><button id="bLook">Look up</button></div>
   <div class="row2"><button id="bLabel2">Photo of label instead</button></div>
@@ -174,7 +183,7 @@ details pre{white-space:pre-wrap;background:var(--card);padding:10px;border-radi
 
 <div id="toast" role="status"><span id="tT"></span><button id="tU" hidden>Undo</button></div>
 
-<script src="html5-qrcode.min.js"></script>
+<script src="barcode-reader.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -256,20 +265,59 @@ function remember(it){const f={...it};delete f.id;delete f.raw;
   foods=foods.filter(x=>!(f.code?x.code===f.code:(x.name===f.name&&x.brand===f.brand)));foods.unshift(f);foods=foods.slice(0,60);st.set('ms.foods',foods)}
 
 /* ---------- Barcode scanning ---------- */
-let qr=null;
-async function stopCam(){if(qr){try{if(qr.isScanning)await qr.stop();qr.clear()}catch{}qr=null}}
-async function openScanner(){
-  $('#sMsg').textContent='Starting camera…';$('#sMsg').className='msg';$('#code').value='';$('#dScan').showModal();
-  try{
-    if(!window.Html5Qrcode)throw new Error('the scanner did not load');
-    const Fm=Html5QrcodeSupportedFormats;
-    qr=new Html5Qrcode('reader',{verbose:false,formatsToSupport:[Fm.EAN_13,Fm.EAN_8,Fm.UPC_A,Fm.UPC_E,Fm.CODE_128],experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
-    let done=false;
-    await qr.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.floor(Math.min(w*.9,340)),height:Math.floor(Math.min(h*.5,170))}),aspectRatio:1.333},
-      async code=>{if(done)return;done=true;if(navigator.vibrate)navigator.vibrate(60);await stopCam();lookup(code)},()=>{});
-    $('#sMsg').textContent='Point the camera at the barcode. Hold steady about 15 cm away.';
-  }catch(e){$('#sMsg').textContent='Camera unavailable ('+(e&&e.message||e)+'). Type the number under the barcode, or photograph the label.';$('#sMsg').className='msg err'}
+const FMT=['ean_13','ean_8','upc_a','upc_e','code_128'];
+let det=null,stream=null,loop=0,busy=false,found=false;
+function detector(){
+  if(det)return det;
+  const API=window.BarcodeDetectionAPI;
+  if(API){API.setZXingModuleOverrides({locateFile:(f,pre)=>f.endsWith('.wasm')?new URL(f,location.href).href:pre+f});det=new API.BarcodeDetector({formats:FMT})}
+  else if('BarcodeDetector' in window)det=new BarcodeDetector({formats:FMT});
+  else throw new Error('the barcode reader did not load');
+  return det;
 }
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+// Read barcodes from a video frame or image. Tries the aiming box first, then the whole picture, then the picture turned sideways.
+async function readFrom(src,w,h,thorough){
+  const d=detector(),tries=[[w*.05,h*.22,w*.9,h*.56,0],[0,0,w,h,0]];
+  if(thorough)tries.push([0,0,w,h,90]);
+  for(const [x,y,cw,ch,rot] of tries){
+    const sc=Math.min(1,1600/Math.max(cw,ch));
+    const W=Math.round(cw*sc),H=Math.round(ch*sc);
+    cv.width=rot?H:W;cv.height=rot?W:H;cx.save();
+    if(rot){cx.translate(H,0);cx.rotate(Math.PI/2)}
+    cx.drawImage(src,x,y,cw,ch,0,0,W,H);cx.restore();
+    const r=await d.detect(cv);
+    const hit=r.find(b=>/^\d{8,14}$/.test(b.rawValue))||r[0];
+    if(hit)return hit.rawValue;
+  }
+  return null;
+}
+async function stopCam(){cancelAnimationFrame(loop);loop=0;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#vid').srcObject=null;$('#reader').classList.remove('hit')}
+async function gotCode(code){if(found)return;found=true;$('#reader').classList.add('hit');if(navigator.vibrate)navigator.vibrate(60);await stopCam();lookup(code)}
+async function openScanner(){
+  found=false;$('#sMsg').textContent='Starting camera…';$('#sMsg').className='msg';$('#code').value='';$('#dScan').showModal();
+  try{detector()}catch(e){$('#sMsg').textContent='Barcode reader unavailable ('+e.message+'). Type the number under the barcode instead.';$('#sMsg').className='msg err';return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    const v=$('#vid');v.srcObject=stream;await v.play();
+    try{const t=stream.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{};if(c.focusMode&&c.focusMode.includes('continuous'))await t.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch{}
+    $('#sMsg').textContent='Line the barcode up inside the box. It reads on its own, or tap Take photo.';
+    let last=0;
+    const tick=async t=>{loop=requestAnimationFrame(tick);if(busy||found||t-last<180||!v.videoWidth)return;busy=true;last=t;
+      try{const c=await readFrom(v,v.videoWidth,v.videoHeight,false);if(c)gotCode(c)}catch(e){console.warn(e)}busy=false};
+    loop=requestAnimationFrame(tick);
+  }catch(e){$('#sMsg').textContent='Camera unavailable ('+(e&&e.message||e)+'). Tap "Use iPhone camera", or type the number under the barcode.';$('#sMsg').className='msg err'}
+}
+$('#bSnap').onclick=async()=>{const v=$('#vid');if(!v.videoWidth){$('#bNative').click();return}
+  $('#sMsg').className='msg';$('#sMsg').textContent='Reading…';
+  try{const c=await readFrom(v,v.videoWidth,v.videoHeight,true);if(c)return gotCode(c)}catch(e){console.warn(e)}
+  $('#sMsg').className='msg err';$('#sMsg').textContent='No barcode found in that shot. Fill the box with the barcode, hold still, and try again — or tap "Use iPhone camera".'};
+$('#bNative').onclick=()=>{$('#fCode').value='';$('#fCode').click()};
+$('#fCode').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  $('#sMsg').className='msg';$('#sMsg').textContent='Reading the photo…';
+  try{const url=URL.createObjectURL(f);const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const c=await readFrom(img,img.naturalWidth,img.naturalHeight,true);URL.revokeObjectURL(url);if(c)return gotCode(c)}catch(err){console.warn(err)}
+  $('#sMsg').className='msg err';$('#sMsg').textContent='No barcode found in that photo. Get closer so the barcode fills most of the picture, or type the number.'};
 $('#dScan').addEventListener('close',stopCam);
 $('#xScan').onclick=()=>$('#dScan').close();
 $('#bLook').onclick=()=>{const c=$('#code').value.replace(/\D/g,'');if(c.length<6){$('#sMsg').textContent='Barcodes are 8 to 14 digits.';$('#sMsg').className='msg err';return}stopCam();lookup(c)};
