@@ -121,6 +121,17 @@ details pre{white-space:pre-wrap;background:var(--card);padding:10px;border-radi
 .cl h4{margin:16px 0 4px;font-size:13px;color:var(--mut);font-weight:800}
 .cl button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 2px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .cl button span{font-size:13px;color:var(--mut);font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}
+.por{margin-top:16px;border:1.5px solid var(--line);border-radius:14px;padding:2px 14px 14px}
+.por h3{margin-top:12px}
+.pres{margin-top:12px;font-variant-numeric:tabular-nums}
+.pres .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pres .big b{font-size:clamp(30px,9vw,40px);font-weight:900;line-height:1}
+.pres .big span{font-weight:600}
+.pres p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.src{font-size:12px;color:var(--mut);margin-top:28px}
+#pchips{margin-top:6px}
+#pchips button{min-height:36px;font-size:13px;border-radius:18px}
+.cl .more{font-size:13px;color:var(--mut);padding:10px 2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -139,11 +150,23 @@ details pre{white-space:pre-wrap;background:var(--card);padding:10px;border-radi
   <div class="legend" id="leg"></div>
 </section>
 
+<section class="por" aria-label="Portion by weight">
+  <h3>Portion by weight</h3>
+  <p class="hint">After cooking, weigh the whole batch, then weigh what you serve. Weighing it in the pot? Add the empty pot's weight so it's subtracted.</p>
+  <div class="g3">
+    <label class="f">Finished batch<input id="cw" type="number" inputmode="decimal" step="any" placeholder="e.g. 1450"></label>
+    <label class="f">Empty pot<input id="pw" type="number" inputmode="decimal" step="any" placeholder="optional"></label>
+    <label class="f">Unit<select id="cu"><option value="g">grams</option><option value="oz">ounces</option><option value="lb">pounds</option></select></label>
+  </div>
+  <label class="f">Your portion<input id="pp" type="number" inputmode="decimal" step="any" placeholder="weigh your plate or container"></label>
+  <div class="pres" id="pres"></div>
+</section>
+
 <div class="acts">
   <button class="pri" id="bScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>Scan barcode</button>
   <button id="bLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg>Photo of label</button>
   <button id="bMan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Enter manually</button>
-  <button id="bCom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Common foods</button>
+  <button id="bCom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Food database</button>
 </div>
 <input type="file" id="fLabel" accept="image/*" capture="environment" hidden>
 <input type="file" id="fCode" accept="image/*" capture="environment" hidden>
@@ -155,6 +178,7 @@ details pre{white-space:pre-wrap;background:var(--card);padding:10px;border-radi
 <div class="row2"><button id="bSave">Save recipe</button><button id="bCopy">Copy summary</button><button id="bNew">New recipe</button></div>
 
 <div id="savedWrap" hidden><h3>Saved recipes</h3><ul class="items saved" id="saved"></ul></div>
+<p class="src">Nutrition data: USDA FoodData Central (SR Legacy, public domain) and Open Food Facts (openfoodfacts.org, ODbL), plus what you enter. All values are estimates, not medical advice.</p>
 </main>
 
 <dialog id="dScan"><div class="sh">
@@ -167,9 +191,9 @@ details pre{white-space:pre-wrap;background:var(--card);padding:10px;border-radi
 </div></dialog>
 
 <dialog id="dCom"><div class="sh">
-  <div class="shh"><h2>Common foods</h2><button id="xCom">Close</button></div>
-  <input id="cq" type="search" placeholder="Search, e.g. ground beef, rice, egg" aria-label="Search common foods" autocomplete="off">
-  <p class="hint">Typical values from USDA data, per 100 g. Meat, fish and produce are raw, so weigh them before cooking. Not sure of the fat ratio on butcher ground beef? 80/20 is the usual default.</p>
+  <div class="shh"><h2>Food database</h2><button id="xCom">Close</button></div>
+  <input id="cq" type="search" placeholder="Search 7,800 foods, e.g. ground beef 80/20" aria-label="Search the USDA food database" autocomplete="off">
+  <p class="hint">Official USDA values. Raw and cooked versions are listed separately: pick raw if you weigh before cooking. Butcher ground beef with no ratio given? 80/20 is the usual default.</p>
   <ul class="cl" id="cl"></ul>
 </div></dialog>
 
@@ -183,6 +207,7 @@ details pre{white-space:pre-wrap;background:var(--card);padding:10px;border-radi
     <label class="f">Serving size (g)<input name="servingG" type="number" inputmode="decimal" step="any"></label>
     <label class="f">Servings per package<input name="perPack" type="number" inputmode="decimal" step="any"></label>
   </div>
+  <div class="lib" id="pchips"></div>
   <label class="f">Values below are<select name="basis"><option value="serv">Per serving</option><option value="100">Per 100 g</option></select></label>
   <div class="g3" id="nIn"></div>
   <div class="g2">
@@ -222,6 +247,7 @@ function persist(){st.set('ms.current',cur)}
 function render(){
   persist();
   $('#rname').value=cur.name; if(document.activeElement!==$('#yld'))$('#yld').value=cur.yield;
+  renderPor(!['cw','pw','pp','cu'].includes(document.activeElement&&document.activeElement.id));
   const T=totals(cur.items),y=Math.max(+cur.yield||1,0.01),S={};NUT.forEach(([k])=>S[k]=T[k]/y);
   $('#kServ').textContent=Math.round(S.kcal).toLocaleString();$('#kTot').textContent=Math.round(T.kcal).toLocaleString();
   $('#ntb').innerHTML=NUT.slice(1).map(([k,l,,,sub])=>`<tr class="${sub?'sub':''}"><td>${l}</td><td>${fmt(S[k],k)}</td><td>${fmt(T[k],k)}</td></tr>`).join('');
@@ -259,23 +285,29 @@ function openEditor(it,{title='Ingredient',msg='',isNew=true}={}){
   F.name.value=it.name||'';F.brand.value=it.brand||'';F.servingG.value=it.servingG?r1(it.servingG,2):'';F.perPack.value=it.perPack?r1(it.perPack,2):'';
   F.basis.value='serv';NUT.forEach(([k])=>F['n_'+k].value=it.per&&it.per[k]!=null&&it.per[k]!==''?r1(it.per[k],2):'');
   F.amt.value=it.amt??1;F.unit.value=it.unit||'serv';
+  const ps=it.portions||[];$('#pchips').hidden=!ps.length;
+  $('#pchips').innerHTML=ps.map(([l,g])=>`<button type="button" data-g="${+g}">${esc(l)}${/^[\d.]+ g$/.test(l)?'':` = ${+g} g`}</button>`).join('');
   $('#ocrBox').hidden=true;$('#raw').hidden=!it.raw;$('#rawT').textContent=it.raw||'';
   if(!$('#dEd').open)$('#dEd').showModal();
 }
 $('#xEd').onclick=()=>$('#dEd').close();
+// Tapping a USDA portion makes it the serving size, rescaling the per-serving values to match.
+$('#pchips').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;const ng=+b.dataset.g,og=parseFloat(F.servingG.value)||0;
+  if(og&&F.basis.value==='serv')NUT.forEach(([k])=>{const v=parseFloat(F['n_'+k].value);if(!isNaN(v))F['n_'+k].value=r1(v*ng/og,2)});
+  F.servingG.value=ng;if(F.unit.value==='serv')F.amt.value=1});
 F.onsubmit=e=>{e.preventDefault();
   const sg=parseFloat(F.servingG.value)||0,basis=F.basis.value,unit=F.unit.value;
   if(basis==='100'&&!sg){$('#eMsg').textContent='Enter the serving size in grams so per-100 g values can be converted.';$('#eMsg').className='msg err';return}
   if((unit==='g'||unit==='oz'||unit==='lb')&&!sg){$('#eMsg').textContent='Enter the serving size in grams to measure this ingredient by weight.';$('#eMsg').className='msg err';return}
   if(unit==='pack'&&!(parseFloat(F.perPack.value)>0)){$('#eMsg').textContent='Enter servings per package to measure by package.';$('#eMsg').className='msg err';return}
   const per={};NUT.forEach(([k])=>{const v=parseFloat(F['n_'+k].value);per[k]=isNaN(v)?0:(basis==='100'?v*sg/100:v)});
-  const it={id:editing.id||uid(),name:F.name.value.trim()||'Unnamed ingredient',brand:F.brand.value.trim(),code:editing.code||'',servingG:sg,perPack:parseFloat(F.perPack.value)||0,per,amt:parseFloat(F.amt.value)||0,unit};
+  const it={id:editing.id||uid(),name:F.name.value.trim()||'Unnamed ingredient',brand:F.brand.value.trim(),code:editing.code||'',fdc:editing.fdc||0,portions:editing.portions||[],servingG:sg,perPack:parseFloat(F.perPack.value)||0,per,amt:parseFloat(F.amt.value)||0,unit};
   const i=cur.items.findIndex(x=>x.id===it.id);
   if(i>=0)cur.items[i]=it;else cur.items.push(it);
   remember(it);$('#dEd').close();render();toast(i>=0?'Updated':'Added '+it.name);
 };
 function remember(it){const f={...it};delete f.id;delete f.raw;
-  foods=foods.filter(x=>!(f.code?x.code===f.code:(x.name===f.name&&x.brand===f.brand)));foods.unshift(f);foods=foods.slice(0,60);st.set('ms.foods',foods)}
+  foods=foods.filter(x=>!(f.code?x.code===f.code:f.fdc?x.fdc===f.fdc:(x.name===f.name&&x.brand===f.brand)));foods.unshift(f);foods=foods.slice(0,60);st.set('ms.foods',foods)}
 
 /* ---------- Barcode scanning ---------- */
 const FMT=['ean_13','ean_8','upc_a','upc_e','code_128'];
@@ -420,76 +452,64 @@ async function readLabel(file){
   }catch(e){$('#ocrBox').hidden=true;$('#eMsg').textContent='Couldn\'t read the photo ('+(e.message||e)+'). Enter the values by hand.';$('#eMsg').className='msg err'}
 }
 
-/* ---------- Common foods (typical USDA values per 100 g) ---------- */
-// [name, group, serving g, kcal, fat, carbs, fiber, sugar, protein, sodium mg]
-const COMMON=[
-['Ground beef 70/30, raw','Meat',113,332,30,0,0,0,14.4,67],
-['Ground beef 75/25, raw','Meat',113,293,25,0,0,0,16.6,67],
-['Ground beef 80/20, raw','Meat',113,254,20,0,0,0,17.2,66],
-['Ground beef 85/15, raw','Meat',113,215,15,0,0,0,18.6,66],
-['Ground beef 90/10, raw','Meat',113,176,10,0,0,0,20,66],
-['Ground beef 93/7, raw','Meat',113,152,7,0,0,0,20.9,66],
-['Ground beef 95/5, raw','Meat',113,137,5,0,0,0,21.4,66],
-['Beef sirloin steak, raw','Meat',113,160,7.5,0,0,0,21.5,55],
-['Beef ribeye steak, raw','Meat',113,275,22,0,0,0,18,55],
-['Beef chuck roast / stew meat, raw','Meat',113,200,13,0,0,0,19.5,65],
-['Ground pork, raw','Meat',113,263,21.2,0,0,0,16.9,56],
-['Pork loin chop, boneless, raw','Meat',113,150,6.5,0,0,0,21.5,50],
-['Pork sausage, bulk, raw','Meat',56,290,25,0.5,0,0,15,750],
-['Bacon, raw','Meat',28,417,40,1.3,0,0,13,800],
-['Ground lamb, raw','Meat',113,282,23.4,0,0,0,16.6,59],
-['Ground venison, raw','Meat',113,157,7,0,0,0,21.8,76],
-['Ground chicken, raw','Poultry',113,143,8.1,0,0,0,17.4,60],
-['Ground turkey 93/7, raw','Poultry',113,150,8.3,0,0,0,18.7,70],
-['Chicken breast, boneless skinless, raw','Poultry',113,120,2.6,0,0,0,22.5,45],
-['Chicken thigh, boneless skinless, raw','Poultry',113,121,4.1,0,0,0,19.7,95],
-['Salmon, farmed, raw','Fish',113,208,13.4,0,0,0,20.4,59],
-['Salmon, wild, raw','Fish',113,142,6.3,0,0,0,19.8,44],
-['Cod, raw','Fish',113,82,0.7,0,0,0,17.8,54],
-['Tilapia, raw','Fish',113,96,1.7,0,0,0,20.1,52],
-['Shrimp, raw','Fish',113,85,0.5,0,0,0,20.1,119],
-['Egg, whole (1 large = 50 g)','Eggs & dairy',50,143,9.5,0.7,0,0.4,12.6,142],
-['Egg white','Eggs & dairy',33,52,0.2,0.7,0,0.7,10.9,166],
-['Whole milk','Eggs & dairy',244,61,3.3,4.8,0,5.1,3.2,43],
-['Butter, salted','Eggs & dairy',14,717,81,0.1,0,0.1,0.9,643],
-['Cheddar cheese','Eggs & dairy',28,403,33.1,1.3,0,0.5,24.9,621],
-['White rice, dry','Grains',45,365,0.7,80,1.3,0.1,7.1,5],
-['White rice, cooked','Grains',158,130,0.3,28.2,0.4,0.1,2.7,1],
-['Brown rice, dry','Grains',45,370,2.9,77,3.5,0.9,7.9,7],
-['Pasta, dry','Grains',56,371,1.5,75,3.2,2.7,13,6],
-['Pasta, cooked','Grains',140,158,0.9,30.9,1.8,0.6,5.8,1],
-['Rolled oats, dry','Grains',40,379,6.5,67.7,10.1,1,13.2,6],
-['All-purpose flour','Grains',30,364,1,76.3,2.7,0.3,10.3,2],
-['Black beans, cooked','Grains',86,132,0.5,23.7,8.7,0.3,8.9,1],
-['Potato, raw','Produce',150,77,0.1,17.5,2.2,0.8,2,6],
-['Onion, raw','Produce',110,40,0.1,9.3,1.7,4.2,1.1,4],
-['Garlic, raw','Produce',3,149,0.5,33,2.1,1,6.4,17],
-['Carrot, raw','Produce',61,41,0.2,9.6,2.8,4.7,0.9,69],
-['Tomato, raw','Produce',123,18,0.2,3.9,1.2,2.6,0.9,5],
-['Bell pepper, raw','Produce',119,31,0.3,6,2.1,4.2,1,4],
-['Broccoli, raw','Produce',91,34,0.4,6.6,2.6,1.7,2.8,33],
-['Spinach, raw','Produce',30,23,0.4,3.6,2.2,0.4,2.9,79],
-['Avocado','Produce',50,160,14.7,8.5,6.7,0.7,2,7],
-['Banana','Produce',118,89,0.3,22.8,2.6,12.2,1.1,1],
-['Apple','Produce',182,52,0.2,13.8,2.4,10.4,0.3,1],
-['Olive oil (1 tbsp = 13.5 g)','Pantry',13.5,884,100,0,0,0,0,2],
-['Granulated sugar','Pantry',4,387,0,100,0,100,0,1],
-['Honey (1 tbsp = 21 g)','Pantry',21,304,0,82.4,0.2,82.1,0.3,4]];
-const BY_WEIGHT=new Set(['Meat','Poultry','Fish']);
+/* ---------- USDA food database (foods.json, SR Legacy, per 100 g) ---------- */
+// Quick picks shown before searching: [label, USDA fdc_id]
+const PICKS=[['Ground beef 70/30, raw',168652],['Ground beef 75/25, raw',174037],['Ground beef 80/20, raw',174036],['Ground beef 85/15, raw',171796],['Ground beef 90/10, raw',174030],['Ground beef 93/7, raw',173110],['Ground beef 95/5, raw',171790],
+['Ground beef 80/20, cooked (pan-browned)',171799],['Beef sirloin steak, raw',168728],['Beef ribeye steak, raw',168612],['Beef chuck roast, raw',168668],['Ground pork, raw',167902],['Pork loin chop, boneless, raw',167839],['Pork sausage, raw',172934],['Bacon, raw',168277],
+['Ground lamb, raw',174370],['Ground venison, raw',172602],['Ground bison, cooked',174422],['Ground chicken, raw',171116],['Ground turkey 93/7, raw',172850],['Ground turkey 85/15, raw',174493],['Chicken breast, boneless skinless, raw',171077],['Chicken thigh, boneless skinless, raw',173627],
+['Salmon, farmed, raw',175167],['Salmon, wild, raw',173686],['Cod, raw',171955],['Tilapia, raw',175176],['Shrimp, raw',175179],['Egg, whole',171287],['Egg white',172183],['Whole milk',171265],['Butter, salted',173410],['Cheddar cheese',173414],
+['White rice, dry',168877],['White rice, cooked',168878],['Brown rice, dry',169703],['Pasta, dry',169736],['Pasta, cooked',169737],['Rolled oats, dry',173904],['All-purpose flour',168894],['Black beans, cooked',173735],
+['Potato, raw',170026],['Onion, raw',170000],['Garlic, raw',169230],['Carrot, raw',170393],['Tomato, raw',170457],['Bell pepper, red, raw',170108],['Broccoli, raw',170379],['Spinach, raw',168462],['Avocado',171705],['Banana',173944],['Apple',171688],
+['Olive oil',171413],['Granulated sugar',169655],['Honey',169640]];
+let DB=null,dbLoad=null;
+const clean=n=>n.replace(/\s*\(Includes foods for USDA's Food Distribution Program\)/i,'');
+function loadDB(){return dbLoad||(dbLoad=fetch('foods.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+  DB={cats:j.categories,foods:j.foods,byId:new Map(),low:[]};j.foods.forEach(f=>{f[1]=clean(f[1]);DB.byId.set(f[0],f);DB.low.push(f[1].toLowerCase())});return DB}).catch(e=>{dbLoad=null;throw e}))}
+const row=(f,label)=>`<li><button data-id="${f[0]}"${label?` data-l="${esc(label)}"`:''}>${esc(label||f[1])}<span>${Math.round(f[3])} cal · ${r1(f[8])} g protein</span></button></li>`;
 function renderCommon(){
-  const q=$('#cq').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const rows=COMMON.map((r,i)=>[r,i]).filter(([r])=>q.every(w=>(r[0]+' '+r[1]).toLowerCase().includes(w)));
-  let g='';$('#cl').innerHTML=rows.length?rows.map(([r,i])=>(r[1]!==g?`<h4>${esc(g=r[1])}</h4>`:'')+`<li><button data-i="${i}">${esc(r[0])}<span>${r[3]} cal · ${r[8]} g protein /100 g</span></button></li>`).join('')
-    :'<li class="empty">Nothing matches. Use "Enter manually" with your best estimate. It will appear under Recent foods next time.</li>';
+  const box=$('#cl');
+  if(!DB){box.innerHTML='<li class="more">Loading the food database…</li>';loadDB().then(renderCommon).catch(()=>{box.innerHTML='<li class="empty">Couldn\'t load the food database. Check your connection and try again.</li>'});return}
+  let q=$('#cq').value.trim().toLowerCase().replace(/(\d{2})\s*\/\s*\d{1,2}\b/g,'$1% lean');
+  if(!q){box.innerHTML='<h4>Quick picks · per 100 g</h4>'+PICKS.map(([l,id])=>DB.byId.has(id)?row(DB.byId.get(id),l):'').join('');return}
+  const words=q.split(/[\s,]+/).filter(Boolean),hits=[];
+  for(let i=0;i<DB.low.length;i++){const n=DB.low[i];if(!words.every(w=>n.includes(w)))continue;
+    let sc=n.length;if(n.startsWith(words[0]))sc-=40;if(/\braw\b/.test(n))sc-=8;if(/babyfood|fast foods|restaurant/.test(n))sc+=60;hits.push([sc,i])}
+  hits.sort((a,b)=>a[0]-b[0]);
+  box.innerHTML=hits.length?'<h4>'+hits.length.toLocaleString()+' match'+(hits.length>1?'es':'')+' · per 100 g</h4>'+hits.slice(0,60).map(([,i])=>row(DB.foods[i])).join('')+(hits.length>60?'<li class="more">Showing the best 60. Add another word to narrow it down.</li>':'')
+    :'<li class="empty">Nothing matches. Try fewer or simpler words, or use "Enter manually" with your best estimate.</li>';
 }
 $('#bCom').onclick=()=>{$('#cq').value='';renderCommon();$('#dCom').showModal()};
 $('#xCom').onclick=()=>$('#dCom').close();
-$('#cq').oninput=renderCommon;
-$('#cl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=COMMON[+b.dataset.i],sg=r[2],per={};
-  ['kcal','fat','carbs','fiber','sugar','protein','sodium'].forEach((k,j)=>per[k]=r[3+j]*sg/100);
-  const meat=BY_WEIGHT.has(r[1]);$('#dCom').close();
-  openEditor({name:r[0],brand:'Typical estimate',servingG:sg,per,amt:meat?1:1,unit:meat?'lb':'serv'},
-    {title:'Add ingredient',msg:meat?'Typical values for raw weight. Set the amount to what you bought, e.g. 1 lb.':'Typical values. Adjust the amount to what you used.'})});
+let cqT;$('#cq').oninput=()=>{clearTimeout(cqT);cqT=setTimeout(renderCommon,120)};
+$('#cl').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const f=DB.byId.get(+b.dataset.id);if(!f)return;
+  const cat=DB.cats[f[2]]||'',meat=/Beef|Pork|Poultry|Finfish|Lamb|Sausage/.test(cat)&&/\braw\b|unprepared/i.test(f[1]);
+  const ps=(f[10]||[]).slice(),sg=meat?113.4:(ps[0]?ps[0][1]:100);
+  if(!ps.some(p=>p[1]===100))ps.push(['100 g',100]);
+  const per={};['kcal','fat','carbs','fiber','sugar','protein','sodium'].forEach((k,j)=>per[k]=f[3+j]==null?0:f[3+j]*sg/100);
+  $('#dCom').close();
+  openEditor({name:b.dataset.l||f[1],brand:'USDA',fdc:f[0],portions:ps,servingG:sg,per,amt:1,unit:meat?'lb':'serv'},
+    {title:'Add ingredient',msg:meat?'USDA values for raw weight. Set the amount to what you bought, e.g. 1 lb.':'USDA values. Tap a portion to use it as the serving, then set how much you used.'})});
+
+/* ---------- Portion by weight (cooked batch) ---------- */
+const toG=(v,u)=>(+v||0)*(u==='oz'?OZ:u==='lb'?LB:1);
+function renderPor(load){
+  if(load){$('#cw').value=cur.cw??'';$('#pw').value=cur.pw??'';$('#cu').value=cur.cu||'g';$('#pp').value=cur.pp??''}
+  const u=cur.cu||'g',net=toG(cur.cw,u)-toG(cur.pw,u),T=totals(cur.items),y=Math.max(+cur.yield||1,0.01),out=$('#pres');
+  const ul={g:'g',oz:'oz',lb:'lb'}[u],fromG=g=>u==='g'?Math.round(g):r1(g/(u==='oz'?OZ:LB),2);
+  if(!cur.cw){out.innerHTML='';return}
+  if(net<=0){out.innerHTML='<p>The batch must weigh more than the empty pot.</p>';return}
+  const per100=k=>T[k]/net*100;
+  let h='';
+  if(+cur.pp>0){const fr=toG(cur.pp,u)/net,P={};NUT.forEach(([k])=>P[k]=T[k]*fr);
+    h+=`<div class="big"><b>${Math.round(P.kcal).toLocaleString()} cal</b><span>P ${fmt(P.protein,'protein')} · C ${fmt(P.carbs,'carbs')} · F ${fmt(P.fat,'fat')}</span></div>
+    <p>That portion is ${r1(fr*100,1)}% of the batch, or ${r1(fr*y,2)} of your ${r1(y,2)} servings.</p>`}
+  h+=`<p>Batch weighs ${fromG(net).toLocaleString()} ${ul} cooked. Each of ${r1(y,2)} servings is ${fromG(net/y).toLocaleString()} ${ul}.</p>
+  <p>Per 100 g cooked: ${Math.round(per100('kcal'))} cal · P ${fmt(per100('protein'),'protein')} · C ${fmt(per100('carbs'),'carbs')} · F ${fmt(per100('fat'),'fat')}</p>`;
+  out.innerHTML=h;
+}
+['cw','pw','pp'].forEach(id=>$('#'+id).addEventListener('input',e=>{const v=e.target.value;cur[id]=v===''?null:parseFloat(v);persist();renderPor()}));
+$('#cu').onchange=e=>{const ou=cur.cu||'g',nu=e.target.value,conv=v=>v==null?null:(nu==='g'?Math.round(toG(v,ou)):r1(toG(v,ou)/(nu==='oz'?OZ:LB),2));
+  cur.cw=conv(cur.cw);cur.pw=conv(cur.pw);cur.pp=conv(cur.pp);cur.cu=nu;persist();renderPor(true)};
 
 /* ---------- Events ---------- */
 $('#bScan').onclick=openScanner;
@@ -521,7 +541,7 @@ $('#saved').addEventListener('click',e=>{const b=e.target.closest('button[data-a
 $('#bCopy').onclick=async()=>{const T=totals(cur.items),y=+cur.yield||1;
   const line=(l,o)=>`${l}: ${Math.round(o.kcal)} cal, ${r1(o.protein)} g protein, ${r1(o.carbs)} g carbs, ${r1(o.fat)} g fat`;
   const S={};NUT.forEach(([k])=>S[k]=T[k]/y);
-  const txt=[cur.name||'Recipe',line(`Per serving (1 of ${r1(y,2)})`,S),line('Total',T),'',...cur.items.map(it=>`- ${it.name}: ${r1(it.amt,2)} ${({serv:'serving(s)',g:'g',oz:'oz',lb:'lb',pack:'package(s)'})[it.unit]} — ${Math.round(it.per.kcal*qty(it))} cal`)].join('\n');
+  const txt=[cur.name||'Recipe',line(`Per serving (1 of ${r1(y,2)})`,S),line('Total',T),...(cur.cw&&toG(cur.cw,cur.cu)-toG(cur.pw,cur.cu)>0?[line('Per 100 g cooked',Object.fromEntries(NUT.map(([k])=>[k,T[k]/(toG(cur.cw,cur.cu)-toG(cur.pw,cur.cu))*100])))]:[]),'',...cur.items.map(it=>`- ${it.name}: ${r1(it.amt,2)} ${({serv:'serving(s)',g:'g',oz:'oz',lb:'lb',pack:'package(s)'})[it.unit]} — ${Math.round(it.per.kcal*qty(it))} cal`)].join('\n');
   try{await navigator.clipboard.writeText(txt);toast('Copied to clipboard')}catch{toast('Copy not allowed here')}};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__parseLabel=parseLabel;
